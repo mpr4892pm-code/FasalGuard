@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="theme-color" content="#0f1117"/>
+  <title>Animal Guard - Humane Intrusion Alert System</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">
+        <i class="fas fa-shield-alt"></i>
+        <span>AnimalGuard</span>
+      </div>
+      <span class="tagline">Humane Protection System</span>
+    </div>
+    <div class="header-right">
+      <div class="system-status" id="systemStatus">
+        <span class="status-dot active"></span>
+        <span>System Active</span>
+      </div>
+      <button class="btn-toggle-system" id="toggleSystem" onclick="toggleSystem()">
+        <i class="fas fa-power-off"></i> System OFF
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Layout -->
+  <main class="main-container">
+
+    <!-- LEFT PANEL -->
+    <aside class="left-panel">
+
+      <!-- Stats Cards -->
+      <div class="stats-grid">
+        <div class="stat-card green">
+          <i class="fas fa-check-circle"></i>
+          <div>
+            <p class="stat-label">Zones Safe</p>
+            <p class="stat-value" id="safeZones">4/4</p>
+          </div>
+        </div>
+        <div class="stat-card orange">
+          <i class="fas fa-exclamation-triangle"></i>
+          <div>
+            <p class="stat-label">Alerts Today</p>
+            <p class="stat-value" id="alertsToday">0</p>
+          </div>
+        </div>
+        <div class="stat-card blue">
+          <i class="fas fa-paw"></i>
+          <div>
+            <p class="stat-label">Animals Deterred</p>
+            <p class="stat-value" id="deterredCount">0</p>
+          </div>
+        </div>
+        <div class="stat-card purple">
+          <i class="fas fa-leaf"></i>
+          <div>
+            <p class="stat-label">Harm-Free</p>
+            <p class="stat-value">100%</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zone Monitor -->
+      <div class="panel-card">
+        <h3><i class="fas fa-map-marked-alt"></i> Zone Monitor</h3>
+        <div class="zone-list" id="zoneList">
+          <div class="zone-item safe" id="zone-1">
+            <div class="zone-info">
+              <i class="fas fa-seedling"></i>
+              <span>North Field</span>
+            </div>
+            <span class="zone-badge safe">Safe</span>
+          </div>
+          <div class="zone-item safe" id="zone-2">
+            <div class="zone-info">
+              <i class="fas fa-seedling"></i>
+              <span>South Field</span>
+            </div>
+            <span class="zone-badge safe">Safe</span>
+          </div>
+          <div class="zone-item safe" id="zone-3">
+            <div class="zone-info">
+              <i class="fas fa-home"></i>
+              <span>Main Compound</span>
+            </div>
+            <span class="zone-badge safe">Safe</span>
+          </div>
+          <div class="zone-item safe" id="zone-4">
+            <div class="zone-info">
+              <i class="fas fa-warehouse"></i>
+              <span>Storage Area</span>
+            </div>
+            <span class="zone-badge safe">Safe</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Animal Type Filter -->
+      <div class="panel-card">
+        <h3><i class="fas fa-paw"></i> Monitor Animals</h3>
+        <div class="animal-toggles">
+          <label class="animal-toggle">
+            <input type="checkbox" checked onchange="toggleAnimalType('monkey')"/>
+            <span class="toggle-icon">🐒</span> Bandar (Monkey)
+          </label>
+          <label class="animal-toggle">
+            <input type="checkbox" checked onchange="toggleAnimalType('deer')"/>
+            <span class="toggle-icon">🦌</span> Hiran (Deer)
+          </label>
+          <label class="animal-toggle">
+            <input type="checkbox" checked onchange="toggleAnimalType('boar')"/>
+            <span class="toggle-icon">🐗</span> Jangli Suar (Boar)
+          </label>
+          <label class="animal-toggle">
+            <input type="checkbox" checked onchange="toggleAnimalType('cat')"/>
+            <span class="toggle-icon">🐱</span> Billi (Cat)
+          </label>
+          <label class="animal-toggle">
+            <input type="checkbox" checked onchange="toggleAnimalType('bird')"/>
+            <span class="toggle-icon">🐦</span> Pakshi (Birds)
+          </label>
+          <label class="animal-toggle">
+            <input type="checkbox" checked onchange="toggleAnimalType('snake')"/>
+            <span class="toggle-icon">🐍</span> Saamp (Snake)
+          </label>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- CENTER PANEL -->
+    <section class="center-panel">
+
+      <!-- Map / Field View -->
+      <div class="field-map-container panel-card">
+        <div class="map-header">
+          <h3><i class="fas fa-map"></i> Live Field View</h3>
+          <div class="map-controls">
+            <button class="btn-sm" onclick="simulateIntrusion()">
+              <i class="fas fa-exclamation-circle"></i> Simulate Intrusion
+            </button>
+            <button class="btn-sm green" onclick="clearAllAlerts()">
+              <i class="fas fa-check"></i> Clear Alerts
+            </button>
+          </div>
+        </div>
+        <div class="field-map" id="fieldMap">
+          <!-- Field Grid -->
+          <div class="field-grid">
+            <div class="field-zone" id="map-north" data-zone="North Field">
+              <span class="zone-label">North Field</span>
+              <i class="fas fa-seedling field-icon"></i>
+              <div class="sensor-dot" id="sensor-north"></div>
+            </div>
+            <div class="field-zone" id="map-storage" data-zone="Storage Area">
+              <span class="zone-label">Storage</span>
+              <i class="fas fa-warehouse field-icon"></i>
+              <div class="sensor-dot" id="sensor-storage"></div>
+            </div>
+            <div class="field-zone compound" id="map-compound" data-zone="Main Compound">
+              <span class="zone-label">Main Compound</span>
+              <i class="fas fa-home field-icon"></i>
+              <div class="sensor-dot" id="sensor-compound"></div>
+            </div>
+            <div class="field-zone" id="map-south" data-zone="South Field">
+              <span class="zone-label">South Field</span>
+              <i class="fas fa-seedling field-icon"></i>
+              <div class="sensor-dot" id="sensor-south"></div>
+            </div>
+          </div>
+          <!-- Animal Marker (appears on intrusion) -->
+          <div class="animal-marker hidden" id="animalMarker">
+            <div class="animal-emoji" id="animalEmoji">🐒</div>
+            <div class="animal-pulse"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alert Feed -->
+      <div class="panel-card alert-feed-card">
+        <h3><i class="fas fa-bell"></i> Live Alert Feed</h3>
+        <div class="alert-feed" id="alertFeed">
+          <div class="no-alerts">
+            <i class="fas fa-shield-alt"></i>
+            <p>Sab kuch theek hai — koi intrusion nahi</p>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- RIGHT PANEL -->
+    <aside class="right-panel">
+
+      <!-- Deterrent Controls -->
+      <div class="panel-card">
+        <h3><i class="fas fa-volume-up"></i> Deterrent Controls</h3>
+        <p class="panel-sub">Humane methods — koi nuksan nahi</p>
+
+        <div class="deterrent-list">
+
+          <div class="deterrent-item" id="det-ultrasonic">
+            <div class="det-info">
+              <span class="det-icon">📡</span>
+              <div>
+                <p class="det-name">Ultrasonic Sound</p>
+                <p class="det-desc">High-freq sound — humans ko sunai nahi</p>
+              </div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-ultrasonic" onchange="toggleDeterrent('ultrasonic', this)"/>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="deterrent-item" id="det-siren">
+            <div class="det-info">
+              <span class="det-icon">🔊</span>
+              <div>
+                <p class="det-name">Alarm Siren</p>
+                <p class="det-desc">Loud alarm se janwar bhaag jaate hain</p>
+              </div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-siren" onchange="toggleDeterrent('siren', this)"/>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="deterrent-item" id="det-light">
+            <div class="det-info">
+              <span class="det-icon">💡</span>
+              <div>
+                <p class="det-name">Flash Lights</p>
+                <p class="det-desc">Bright flashing lights — raat mein effective</p>
+              </div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-light" onchange="toggleDeterrent('light', this)"/>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="deterrent-item" id="det-sprinkler">
+            <div class="det-info">
+              <span class="det-icon">💧</span>
+              <div>
+                <p class="det-name">Water Sprinkler</p>
+                <p class="det-desc">Paani spray — completely harmless</p>
+              </div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-sprinkler" onchange="toggleDeterrent('sprinkler', this)"/>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="deterrent-item" id="det-predator">
+            <div class="det-info">
+              <span class="det-icon">🦁</span>
+              <div>
+                <p class="det-name">Predator Sounds</p>
+                <p class="det-desc">Sher/Bhediye ki awaaz ka playback</p>
+              </div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggle-predator" onchange="toggleDeterrent('predator', this)"/>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+        </div>
+
+        <!-- Auto Mode -->
+        <div class="auto-mode-box">
+          <div>
+            <p class="det-name">Auto Deterrent Mode</p>
+            <p class="det-desc">Detection par automatic trigger</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="autoMode" checked onchange="toggleAutoMode(this)"/>
+            <span class="slider green"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Sensitivity Settings -->
+      <div class="panel-card">
+        <h3><i class="fas fa-sliders-h"></i> Sensitivity</h3>
+        <div class="sensitivity-control">
+          <label>Detection Sensitivity</label>
+          <input type="range" min="1" max="10" value="7" id="sensitivitySlider" oninput="updateSensitivity(this.value)"/>
+          <div class="sensitivity-labels">
+            <span>Low</span>
+            <span id="sensitivityValue">7</span>
+            <span>High</span>
+          </div>
+        </div>
+        <div class="sensitivity-control">
+          <label>Alert Delay (seconds)</label>
+          <input type="range" min="1" max="10" value="2" id="delaySlider" oninput="updateDelay(this.value)"/>
+          <div class="sensitivity-labels">
+            <span>1s</span>
+            <span id="delayValue">3s</span>
+            <span>10s</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Intrusion Log -->
+      <div class="panel-card">
+        <h3><i class="fas fa-history"></i> Intrusion Log</h3>
+        <div class="intrusion-log" id="intrusionLog">
+          <p class="no-log">Koi record nahi — sab safe hai</p>
+        </div>
+        <button class="btn-clear" onclick="clearLog()">
+          <i class="fas fa-trash"></i> Log Clear Karo
+        </button>
+      </div>
+
+    </aside>
+
+  </main>
+
+  <!-- ALERT POPUP -->
+  <div class="alert-popup hidden" id="alertPopup">
+    <div class="alert-popup-content">
+      <div class="alert-popup-icon" id="popupIcon">🐒</div>
+      <div class="alert-popup-text">
+        <h2 id="popupTitle">Janwar Detect Hua!</h2>
+        <p id="popupMessage">North Field mein Bandar detect hua</p>
+        <p id="popupTime" class="popup-time"></p>
+      </div>
+      <div class="alert-popup-actions">
+        <button class="btn-deter" onclick="activateAllDeterrents()">
+          <i class="fas fa-bolt"></i> Deterrent Activate Karo
+        </button>
+        <button class="btn-dismiss" onclick="closePopup()">
+          <i class="fas fa-times"></i> Dismiss
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="js/deterrent.js"></script>
+  <script src="js/detection.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
